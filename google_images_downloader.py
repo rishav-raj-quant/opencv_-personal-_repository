@@ -1,46 +1,33 @@
-"""Image collection placeholders for a future computer-vision dataset workflow.
+"""Folder helpers for a future computer-vision image dataset.
 
-No image scraping or downloading is implemented in this module.
+Image scraping and downloading are intentionally not implemented here.
 """
 
-import os
-import requests
-from urllib.parse import quote
-import json
-from pathlib import Path
-import shutil
-from typing import List, Optional
 import logging
+from pathlib import Path
+from typing import Dict, List
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
 class GoogleImagesDownloader:
-    """Create dataset folders and report that image download is not implemented."""
-    
+    """Create local folders and inspect image files already present."""
+
+    IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
+
     def __init__(self, output_dir: str = "downloaded_images"):
-        """Initialize the downloader.
-        
-        Args:
-            output_dir: Directory to save downloaded images
-        """
-        self.output_dir = output_dir
-        Path(self.output_dir).mkdir(parents=True, exist_ok=True)
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-        })
-    
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+
     def download_from_bing(
         self,
         query: str,
         count: int = 20,
         person_name: str = None,
     ) -> List[str]:
-        """Placeholder: no Bing scraping or image download is performed."""
+        """Placeholder: this method does not contact Bing or download files."""
         logger.warning(
-            "Bing image collection is not implemented. No files were downloaded for %s.",
+            "Bing image collection is not implemented; no files downloaded for %s.",
             query,
         )
         return []
@@ -51,84 +38,55 @@ class GoogleImagesDownloader:
         count: int = 10,
         person_name: str = None,
     ) -> List[str]:
-        """Placeholder: no Unsplash API request or image download is performed."""
+        """Placeholder: this method does not call the Unsplash API."""
         logger.warning(
-            "Unsplash image collection is not implemented. No files were downloaded for %s.",
+            "Unsplash image collection is not implemented; no files downloaded for %s.",
             query,
         )
         return []
 
-    def organize_by_person(self, images_dir: str) -> dict:
-        """Organize downloaded images by person.
-        
-        Args:
-            images_dir: Directory containing person folders with images
-            
-        Returns:
-            Dictionary mapping person names to list of image paths
-        """
+    def organize_by_person(self, images_dir: str) -> Dict[str, List[str]]:
+        """List image filenames in existing subdirectories."""
+        root = Path(images_dir)
         organization = {}
-        
-        for person_folder in os.listdir(images_dir):
-            person_path = os.path.join(images_dir, person_folder)
-            if os.path.isdir(person_path):
-                images = [f for f in os.listdir(person_path) 
-                         if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
-                organization[person_folder] = images
-                logger.info(f"Found {len(images)} images for {person_folder}")
-        
+        if not root.exists():
+            return organization
+
+        for folder in root.iterdir():
+            if folder.is_dir():
+                organization[folder.name] = [
+                    item.name
+                    for item in folder.iterdir()
+                    if item.is_file() and item.suffix.lower() in self.IMAGE_SUFFIXES
+                ]
         return organization
-    
+
     def get_dataset_info(self) -> dict:
-        """Get information about downloaded dataset.
-        
-        Returns:
-            Dictionary with dataset statistics
-        """
-        info = {'total_images': 0, 'persons': {}, 'directory': self.output_dir}
-        
-        if not os.path.exists(self.output_dir):
+        """Count image files already present in the output directory."""
+        info = {"total_images": 0, "persons": {}, "directory": str(self.output_dir)}
+        if not self.output_dir.exists():
             return info
-        
-        for person in os.listdir(self.output_dir):
-            person_path = os.path.join(self.output_dir, person)
-            if os.path.isdir(person_path):
-                images = [f for f in os.listdir(person_path) 
-                         if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
-                info['persons'][person] = len(images)
-                info['total_images'] += len(images)
-        
-        logger.info(f"Dataset Info: Total images = {info['total_images']}, Persons = {len(info['persons'])}")
+
+        for folder in self.output_dir.iterdir():
+            if folder.is_dir():
+                count = sum(
+                    1
+                    for item in folder.iterdir()
+                    if item.is_file() and item.suffix.lower() in self.IMAGE_SUFFIXES
+                )
+                info["persons"][folder.name] = count
+                info["total_images"] += count
         return info
 
 
-def setup_celebrity_dataset():
-    """Setup sample celebrity dataset structure."""
+def setup_celebrity_dataset() -> dict:
+    """Create empty example folders; no images are fetched."""
     downloader = GoogleImagesDownloader("celebrity_images")
-    
-    celebrities = {
-        'Elon_Musk': 'elon musk billionaire entrepreneur',
-        'Virat_Kohli': 'virat kohli cricketer india',
-        'Amitabh_Bachchan': 'amitabh bachchan actor',
-        'Narendra_Modi': 'narendra modi prime minister',
-    }
-    
-    for person, query in celebrities.items():
-        logger.info(f"Preparing to download images for {person}...")
-        # downloader.download_from_bing(query, count=20, person_name=person)
-    
-    info = downloader.get_dataset_info()
-    return info
+    for name in ("Elon_Musk", "Virat_Kohli", "Amitabh_Bachchan", "Narendra_Modi"):
+        (downloader.output_dir / name).mkdir(parents=True, exist_ok=True)
+    return downloader.get_dataset_info()
 
 
 if __name__ == "__main__":
-    # Example usage
-    downloader = GoogleImagesDownloader()
-    
-    # Setup celebrity dataset
     dataset_info = setup_celebrity_dataset()
-    print(f"\nDataset created: {json.dumps(dataset_info, indent=2)}")
-    
-    # Get dataset info
-    info = downloader.get_dataset_info()
-    print(f"\nCurrent dataset info: {json.dumps(info, indent=2)}")
+    print(dataset_info)
