@@ -1,7 +1,6 @@
-"""Enhanced Facial Recognition System
+"""Face-detection helpers using Dlib or an OpenCV Haar cascade.
 
-This module provides celebrity recognition capabilities using face detection,
-feature extraction, and personality database matching.
+This module locates face regions; it does not identify people or celebrities.
 """
 
 import cv2
@@ -21,8 +20,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class CelebrityRecognizer:
-    """Recognize celebrities using facial detection and feature matching."""
+class FaceDetector:
+    """Detect face regions. Identity recognition is not implemented."""
     
     def __init__(self, use_dlib=True):
         """Initialize the facial recognition system.
@@ -83,7 +82,7 @@ class CelebrityRecognizer:
         return faces
     
     def recognize_from_image(self, image_path: str) -> Dict:
-        """Recognize celebrities from an image.
+        """Detect face regions in an image; no identity is inferred.
         
         Args:
             image_path: Path to the image file
@@ -91,7 +90,7 @@ class CelebrityRecognizer:
         Returns:
             Dictionary with recognition results
         """
-        results = {'celebrities': [], 'faces_detected': 0}
+        results = {'celebrities': [], 'faces_detected': 0, 'identity_recognition_available': False}
         
         try:
             image = cv2.imread(image_path)
@@ -120,7 +119,7 @@ class CelebrityRecognizer:
         """
         results = {
             'total_images': 0,
-            'recognized_faces': 0,
+            'faces_detected': 0,
             'processing_time': 0
         }
         
@@ -134,7 +133,7 @@ class CelebrityRecognizer:
         
         for image_file in image_files:
             result = self.recognize_from_image(str(image_file))
-            results['recognized_faces'] += result.get('faces_detected', 0)
+            results['faces_detected'] += result.get('faces_detected', 0)
         
         logger.info(f"Batch processing complete. Processed {results['total_images']} images")
         return results
@@ -147,7 +146,7 @@ class CelebrityRecognizer:
         """
         return {
             'total_faces_detected': self.faces_detected,
-            'total_celebrities_recognized': self.celebrities_recognized,
+            'total_identities_identified': 0,
             'avg_processing_time': np.mean(self.processing_times) if self.processing_times else 0
         }
 
@@ -179,3 +178,7 @@ if __name__ == '__main__':
     recognizer = CelebrityRecognizer()
     stats = recognizer.get_statistics()
     print(f'System statistics: {stats}')
+
+
+# Backwards-compatible name retained for the original notebook imports.
+CelebrityRecognizer = FaceDetector
