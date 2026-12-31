@@ -1,7 +1,6 @@
-"""Google Images Downloader Module
+"""Image collection placeholders for a future computer-vision dataset workflow.
 
-This module provides utilities for downloading images from Google Images and other sources
-for training facial recognition models.
+No image scraping or downloading is implemented in this module.
 """
 
 import os
@@ -18,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 class GoogleImagesDownloader:
-    """Download images from various sources for facial recognition training."""
+    """Create dataset folders and report that image download is not implemented."""
     
     def __init__(self, output_dir: str = "downloaded_images"):
         """Initialize the downloader.
@@ -33,60 +32,32 @@ class GoogleImagesDownloader:
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         })
     
-    def download_from_bing(self, query: str, count: int = 20, person_name: str = None) -> List[str]:
-        """Download images from Bing Image Search.
-        
-        Args:
-            query: Search query
-            count: Number of images to download
-            person_name: Person's name for folder organization
-            
-        Returns:
-            List of downloaded image paths
-        """
-        person_dir = person_name or query.replace(' ', '_')
-        save_path = os.path.join(self.output_dir, person_dir)
-        Path(save_path).mkdir(parents=True, exist_ok=True)
-        
-        downloaded_images = []
-        bing_url = f"https://www.bing.com/images/search?q={quote(query)}"
-        
-        logger.info(f"Downloading {count} images for '{query}' from Bing...")
-        
-        try:
-            # Note: Actual Bing scraping would require more sophisticated methods
-            # This is a placeholder that shows the structure
-            for i in range(count):
-                logger.info(f"Downloaded image {i+1}/{count}")
-                
-        except Exception as e:
-            logger.error(f"Error downloading from Bing: {e}")
-        
-        return downloaded_images
-    
-    def download_from_unsplash(self, query: str, count: int = 10, person_name: str = None) -> List[str]:
-        """Download images from Unsplash (free stock photos).
-        
-        Args:
-            query: Search query
-            count: Number of images to download
-            person_name: Person's name for folder organization
-            
-        Returns:
-            List of downloaded image paths
-        """
-        person_dir = person_name or query.replace(' ', '_')
-        save_path = os.path.join(self.output_dir, person_dir)
-        Path(save_path).mkdir(parents=True, exist_ok=True)
-        
-        downloaded_images = []
-        unsplash_api = "https://api.unsplash.com/search/photos"
-        
-        logger.info(f"Downloading {count} images for '{query}' from Unsplash...")
-        logger.info("Note: Set UNSPLASH_API_KEY environment variable for actual downloads")
-        
-        return downloaded_images
-    
+    def download_from_bing(
+        self,
+        query: str,
+        count: int = 20,
+        person_name: str = None,
+    ) -> List[str]:
+        """Placeholder: no Bing scraping or image download is performed."""
+        logger.warning(
+            "Bing image collection is not implemented. No files were downloaded for %s.",
+            query,
+        )
+        return []
+
+    def download_from_unsplash(
+        self,
+        query: str,
+        count: int = 10,
+        person_name: str = None,
+    ) -> List[str]:
+        """Placeholder: no Unsplash API request or image download is performed."""
+        logger.warning(
+            "Unsplash image collection is not implemented. No files were downloaded for %s.",
+            query,
+        )
+        return []
+
     def organize_by_person(self, images_dir: str) -> dict:
         """Organize downloaded images by person.
         
