@@ -5,16 +5,14 @@ This module locates face regions; it does not identify people or celebrities.
 
 import cv2
 import numpy as np
-import dlib
 from pathlib import Path
-from PIL import Image
-import requests
-from io import BytesIO
 import logging
-import json
-from typing import Dict, List, Tuple, Optional
-from datetime import datetime
-from urllib.parse import quote
+from typing import Dict, List
+
+try:
+    import dlib
+except ImportError:
+    dlib = None
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -36,12 +34,14 @@ class FaceDetector:
         
         # Initialize face detectors
         try:
-            if use_dlib:
+            if use_dlib and dlib is not None:
                 self.face_detector = dlib.get_frontal_face_detector()
+            else:
+                self.use_dlib = False
                 logger.info("Dlib face detector initialized")
         except Exception as e:
             logger.warning(f"Dlib initialization failed: {e}")
-            use_dlib = False
+            self.use_dlib = False
         
         if not use_dlib:
             cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
@@ -139,7 +139,7 @@ class FaceDetector:
         return results
     
     def get_statistics(self) -> Dict:
-        """Get recognition statistics.
+        """Return face-detection counters; identity recognition is unavailable.
         
         Returns:
             Dictionary with performance metrics
@@ -147,16 +147,12 @@ class FaceDetector:
         return {
             'total_faces_detected': self.faces_detected,
             'total_identities_identified': 0,
-            'avg_processing_time': np.mean(self.processing_times) if self.processing_times else 0
+            'avg_processing_time': None
         }
 
 
 def setup_celebrity_database() -> Dict:
-    """Setup celebrity personality database.
-    
-    Returns:
-        Dictionary mapping celebrity names to their metadata
-    """
+    """Return example public-figure metadata; it is not used for identification."""
     return {
         'Elon Musk': {'tags': ['entrepreneur', 'tech', 'tesla'], 'confidence_threshold': 0.6},
         'Virat Kohli': {'tags': ['cricket', 'india', 'athlete'], 'confidence_threshold': 0.6},
@@ -169,16 +165,15 @@ def setup_celebrity_database() -> Dict:
     }
 
 
-if __name__ == '__main__':
-    # Test the module
-    print('Initializing Facial Recognition System...')
-    db = setup_celebrity_database()
-    print(f'Celebrity database loaded: {len(db)} personalities')
-    
-    recognizer = CelebrityRecognizer()
-    stats = recognizer.get_statistics()
-    print(f'System statistics: {stats}')
-
-
 # Backwards-compatible name retained for the original notebook imports.
 CelebrityRecognizer = FaceDetector
+
+if __name__ == '__main__':
+    # Test the module
+    print('Initializing face detector...')
+    db = setup_celebrity_database()
+    print(f'Loaded {len(db)} sample metadata entries; no identity matching is performed.')
+    
+    recognizer = FaceDetector()
+    stats = recognizer.get_statistics()
+    print(f'System statistics: {stats}')
