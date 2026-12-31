@@ -43,7 +43,7 @@ class FaceDetector:
             logger.warning(f"Dlib initialization failed: {e}")
             self.use_dlib = False
         
-        if not use_dlib:
+        if not self.use_dlib:
             cascade_path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
             self.cascade_classifier = cv2.CascadeClassifier(cascade_path)
             logger.info("OpenCV Haarcascade initialized")
